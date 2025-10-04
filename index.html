@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8" />
+<title>Військові операції — профілі, битви, геми</title>
+<style>
+  :root{
+    --accent:#2575fc;
+    --accent-2:#6a11cb;
+    --bg-a: linear-gradient(120deg,#2b5876,#4e4376);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Segoe UI',sans-serif;background:var(--bg-a);color:#222;}
+  .box{display:flex;flex-direction:column;align-items:center;justify-content:center;width:340px;margin:32px auto;background:rgba(255,255,255,0.95);padding:24px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,0.25);}
+  input,button{border:none;border-radius:8px;padding:10px;margin:6px 0;font-size:15px;}
+  button{background:#2575fc;color:#fff;cursor:pointer;font-weight:700}
+  button.alt{background:#ff9800}
+  .user-info-left{position:fixed;top:15px;left:15px;background:rgba(255,255,255,0.97);padding:12px;border-radius:12px;display:flex;gap:12px;align-items:center;box-shadow:0 6px 18px rgba(0,0,0,0.25);z-index:50;min-width:260px;}
+  .user-info-left img{width:56px;height:56px;border-radius:50%;border:2px solid var(--accent)}
+  .details{display:flex;flex-direction:column;gap:4px;font-weight:700;color:#222}
+  .center{display:flex;gap:24px;align-items:flex-start;margin-top:32px;padding-bottom:120px;}
+  .main{flex:1;background:rgba(255,255,255,0.96);padding:20px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.18);min-height:480px;display:flex;flex-direction:column;align-items:center;}
+  .side{width:340px;background:rgba(255,255,255,0.96);padding:16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.18);height:480px;overflow:auto;}
+  .console-input{width:320px;padding:10px;border-radius:8px;border:1px solid #ccc}
+  .controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:8px}
+  .timer{font-weight:800;color:#d32f2f;font-size:18px;text-align:center;margin-top:12px}
+  .account{display:flex;align-items:center;gap:12px;padding:12px;border-radius:10px;margin-bottom:10px;background:#f7f7f7;justify-content:space-between}
+  .acct-left{display:flex;align-items:center;gap:10px}
+  .acct-left img{width:48px;height:48px;border-radius:50%;border:2px solid var(--accent)}
+  .acct-meta{display:flex;flex-direction:column;gap:4px;font-weight:700}
+  .small{font-size:13px;color:#555;font-weight:600}
+  #shopBottom{position:fixed;bottom:0;left:0;width:100%;background:rgba(255,255,255,0.98);padding:16px;box-shadow:0 -8px 30px rgba(0,0,0,0.25);display:none;flex-direction:column;align-items:center;gap:8px;z-index:60;}
+  #shopBottom input{width:120px;padding:8px;border-radius:8px;border:1px solid #ccc}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="box" id="loginBox">
+    <h2>Вхід</h2>
+    <input id="username" type="text" placeholder="Ім'я">
+    <input id="password" type="password" placeholder="Пароль">
+    <button onclick="login()">Увійти</button>
+    <p class="small">Профілі зберігаються в localStorage</p>
+  </div>
+
+  <div id="app" style="display:none">
+    <div class="user-info-left" id="userInfoBox" style="display:none">
+      <img id="uiAvatar" src="" alt="avatar">
+      <div class="details">
+        <span id="uiName">Name</span>
+        <span id="uiRank">Ранг: -</span>
+        <span id="uiTroops">Військ: 0</span>
+        <span id="uiTanks">Танки: 0</span>
+        <span id="uiMoney">Гроші: 0</span>
+        <span id="uiGems">Геми: 0 💎</span>
+      </div>
+    </div>
+
+    <div class="center">
+      <div class="main">
+        <h1 style="font-size:48px;margin:0;color:#2575fc">Gert 2.0</h1>
+        <input id="consoleInput" class="console-input" placeholder="command">
+        <div class="controls">
+          <button onclick="executeCommand()">Виконати</button>
+          <button class="alt" onclick="sendTroops()">Відправити війська</button>
+          <button onclick="openShop()">Магазин</button>
+          <button onclick="listProfiles()">Оновити акаунти</button>
+        </div>
+        <div id="battleArea" style="width:100%;margin-top:12px"></div>
+        <div id="mainTimer" class="timer"></div>
+        <button id="skipButton" style="display:none;margin-top:8px;background:#6a11cb">⏩ Пропустити за 1 💎</button>
+      </div>
+
+      <div class="side">
+        <h2>Інші акаунти</h2>
+        <div id="accountsList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Магазин -->
+<div id="shopBottom">
+  <h3>Магазин</h3>
+  <p class="small">1 військо = 10 грошей | 1 танк = 1000 грошей | 1 гем = 500 грошей</p>
+  <div>
+    <input id="buyTroopsAmount" type="number" placeholder="Війська">
+    <button onclick="buyTroops()">Купити війська</button>
+  </div>
+  <div>
+    <input id="buyTanksAmount" type="number" placeholder="Танки">
+    <button onclick="buyTanks()">Купити танки</button>
+  </div>
+  <div>
+    <input id="exchangeGemsAmount" type="number" placeholder="Геми">
+    <button onclick="exchangeGems()">💎 → 💰</button>
+  </div>
+  <button onclick="closeShop()">Закрити</button>
+</div>
+
+<script>
+let currentName=null,warTimer=null,warRemaining=0;
+
+function saveProfile(p){localStorage.setItem('profile_'+p.name,JSON.stringify(p));}
+function loadProfile(n){try{return JSON.parse(localStorage.getItem('profile_'+n));}catch(e){return null;}}
+function listAllProfiles(){return Object.keys(localStorage).filter(k=>k.startsWith('profile_')).map(k=>JSON.parse(localStorage.getItem(k)));}
+
+function login(){
+  const name=username.value.trim(),pass=password.value.trim();
+  if(!name||!pass)return alert("Введи ім'я і пароль!");
+  let p=loadProfile(name);
+  if(!p)p={name,currentRank:"standard",troops:100,money:500,tanks:0,gems:0,avatar:getAvatar()};
+  saveProfile(p);
+  currentName=name;loginBox.style.display='none';app.style.display='block';userInfoBox.style.display='flex';
+  updateUI();listProfiles();
+}
+function getAvatar(){const imgs=["1.png","2.png","3.png"];return imgs[Math.floor(Math.random()*imgs.length)];}
+
+function updateUI(){
+  const p=loadProfile(currentName);if(!p)return;
+  uiAvatar.src=p.avatar;uiName.textContent=p.name;
+  uiRank.textContent='Ранг: '+p.currentRank;
+  uiTroops.textContent='Військ: '+p.troops;
+  uiTanks.textContent='Танки: '+p.tanks;
+  uiMoney.textContent='Гроші: '+p.money;
+  uiGems.textContent='Геми: '+p.gems+' 💎';
+}
+
+function listProfiles(){
+  const list=accountsList;list.innerHTML='';
+  listAllProfiles().filter(p=>p.name!==currentName).forEach(p=>{
+    const div=document.createElement('div');
+    div.className='account';
+    div.innerHTML=`<div class="acct-left"><img src="${p.avatar}">
+      <div class="acct-meta"><span>${p.name}</span>
+      <span class="small">Ранг: ${p.currentRank} • Військ: ${p.troops} • 💰 ${p.money} • 💎 ${p.gems}</span></div></div>
+      <button onclick="attackRequest('${p.name}')">Напасти</button>`;
+    list.appendChild(div);
+  });
+}
+
+function executeCommand(){
+  const cmd=consoleInput.value.trim().toLowerCase();
+  const p=loadProfile(currentName);if(!p)return;
+  if(cmd==='comd.addrnk.admin'){p.currentRank='admin';alert('Тепер ти адмін ✅');}
+  if(cmd==='comd.addmoney'){p.money+=1000;alert('Додано 1000 грошей 💰');}
+  saveProfile(p);updateUI();
+}
+
+function openShop(){shopBottom.style.display='flex';}
+function closeShop(){shopBottom.style.display='none';}
+
+function buyTroops(){
+  const n=parseInt(buyTroopsAmount.value)||0;
+  const p=loadProfile(currentName);const cost=n*10;
+  if(p.money<cost)return alert('Недостатньо грошей!');
+  p.money-=cost;p.troops+=n;saveProfile(p);updateUI();alert(`Куплено ${n} військ`);
+}
+function buyTanks(){
+  const n=parseInt(buyTanksAmount.value)||0;
+  const p=loadProfile(currentName);const cost=n*1000;
+  if(p.money<cost)return alert('Недостатньо грошей!');
+  p.money-=cost;p.tanks+=n;saveProfile(p);updateUI();alert(`Куплено ${n} танків`);
+}
+function exchangeGems(){
+  const n=parseInt(exchangeGemsAmount.value)||0;
+  const p=loadProfile(currentName);
+  if(p.gems<n)return alert('Недостатньо гемів!');
+  p.gems-=n;p.money+=n*500;saveProfile(p);updateUI();alert(`Обміняно ${n} 💎 на ${n*500} 💰`);
+}
+
+function sendTroops(){
+  const p=loadProfile(currentName);
+  if(p.troops<=0)return alert('Нема військ!');
+  const sendTroops=p.troops,sendTanks=p.tanks;
+  p.troops=0;p.tanks=0;saveProfile(p);updateUI();
+  let time=p.currentRank==='admin'?10:30;
+  warRemaining=time;
+  mainTimer.textContent=`Таймер: ${warRemaining}s`;
+  skipButton.style.display='inline-block';
+  skipButton.onclick=()=>skipTimer();
+  clearInterval(warTimer);
+  warTimer=setInterval(()=>{
+    warRemaining--;
+    mainTimer.textContent=`Таймер: ${warRemaining}s`;
+    if(warRemaining<=0){clearInterval(warTimer);skipButton.style.display='none';
+      const back=loadProfile(currentName);
+      back.troops+=sendTroops;back.tanks+=sendTanks;
+      back.money+=sendTroops+(back.currentRank==='admin'?200:0);
+      back.gems+=sendTanks;
+      saveProfile(back);updateUI();
+      alert(`Війська повернулись! Отримано ${sendTanks} 💎`);
+    }
+  },1000);
+}
+
+function skipTimer(){
+  const p=loadProfile(currentName);
+  if(p.gems<1)return alert('Немає гемів!');
+  p.gems-=1;saveProfile(p);
+  warRemaining=0;clearInterval(warTimer);
+  skipButton.style.display='none';
+  alert('Таймер пропущено за 1 💎');
+  sendTroops(); // одразу повертає
+}
+
+function attackRequest(target){
+  const a=loadProfile(currentName),d=loadProfile(target);
+  if(a.troops<=d.troops)return alert('Недостатньо військ для атаки!');
+  if(!confirm(`Напасти на ${target}?`))return;
+  let t=120;warRemaining=t;
+  skipButton.style.display='inline-block';
+  skipButton.onclick=()=>skipTimerAttack(a,d);
+  clearInterval(warTimer);
+  warTimer=setInterval(()=>{
+    warRemaining--;
+    mainTimer.textContent=`Битва: ${warRemaining}s`;
+    if(warRemaining<=0){clearInterval(warTimer);finishAttack(a,d);}
+  },1000);
+}
+function skipTimerAttack(a,d){
+  const p=loadProfile(currentName);
+  if(p.gems<1)return alert('Немає гемів!');
+  p.gems-=1;saveProfile(p);
+  clearInterval(warTimer);finishAttack(a,d);
+  alert('Таймер битви пропущено за 1 💎');
+}
+function finishAttack(a,d){
+  a.money+=d.money;a.gems+=d.tanks;d.money=0;d.troops=0;d.tanks=0;
+  saveProfile(a);saveProfile(d);updateUI();listProfiles();
+  skipButton.style.display='none';
+  mainTimer.textContent='';
+  alert(`Перемога! Отримано ${a.gems} 💎 і гроші ворога.`);
+}
+</script>
+</body>
+</html>
