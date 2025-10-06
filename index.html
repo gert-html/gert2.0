@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8" />
-<title>Військові операції — профілі, битви, геми</title>
+<title>Gert 2.0</title>
 <style>
   :root{
     --accent:#2575fc;
@@ -31,8 +31,23 @@
   .small{font-size:13px;color:#555;font-weight:600}
   #shopBottom{position:fixed;bottom:0;left:0;width:100%;background:rgba(255,255,255,0.98);padding:16px;box-shadow:0 -8px 30px rgba(0,0,0,0.25);display:none;flex-direction:column;align-items:center;gap:8px;z-index:60;}
   #shopBottom input{width:120px;padding:8px;border-radius:8px;border:1px solid #ccc}
+ 
+
 </style>
 </head>
+<script>
+const ua = navigator.userAgent.toLowerCase();
+
+// Перевіряємо браузер
+if (!ua.includes("chrome") || ua.includes("edg") || ua.includes("firefox") || ua.includes("opera")) {
+  document.body.innerHTML = `
+    <div style="display:flex;justify-content:center;align-items:center;height:100vh;background:#111;color:white;font-family:sans-serif;flex-direction:column;">
+      <h1>❌ Сайт працює лише у Google Chrome</h1>
+      <p>Відкрий цей сайт у <b>Google Chrome</b> (на комп'ютері або телефоні).</p>
+    </div>
+  `;
+}
+</script>
 <body>
 <div class="container">
   <div class="box" id="loginBox">
@@ -195,14 +210,24 @@ function sendTroops(){
 }
 
 function skipTimer(){
-  const p=loadProfile(currentName);
-  if(p.gems<1)return alert('Немає гемів!');
-  p.gems-=1;saveProfile(p);
-  warRemaining=0;clearInterval(warTimer);
-  skipButton.style.display='none';
+  const p = loadProfile(currentName);
+  if (p.gems < 1) return alert('Немає гемів!');
+  p.gems -= 1;
+  saveProfile(p);
+  clearInterval(warTimer);
+  skipButton.style.display = 'none';
+  mainTimer.textContent = '';
   alert('Таймер пропущено за 1 💎');
-  sendTroops(); // одразу повертає
+
+  // Повертаємо війська та ресурси
+  const back = loadProfile(currentName);
+  back.troops += back.troops; // повертаємо попередні війська
+  back.money += back.troops + (back.currentRank === 'admin' ? 200 : 0);
+  back.gems += back.tanks;
+  saveProfile(back);
+  updateUI();
 }
+
 
 function attackRequest(target){
   const a=loadProfile(currentName),d=loadProfile(target);
@@ -235,3 +260,5 @@ function finishAttack(a,d){
 </script>
 </body>
 </html>
+
+
